@@ -1,5 +1,5 @@
 /* GPL-3.0-only. Compact latency probes for shenguanqing/unlock-checker. */
-function kkProbe(url) {
+function kkProbe(url, seconds = 4) {
     return new Promise((resolve) => {
         const started = Date.now();
         let settled = false;
@@ -9,10 +9,10 @@ function kkProbe(url) {
             clearTimeout(timer);
             resolve(value);
         };
-        const timer = setTimeout(() => finish('超时'), 4500);
+        const timer = setTimeout(() => finish('超时'), seconds * 1000 + 500);
         if (typeof $httpClient.head !== 'function') { finish('测速失败'); return; }
         try {
-            $httpClient.head({ url, timeout: 4, 'auto-cookie': false, 'auto-redirect': false }, (error, response) => {
+            $httpClient.head({ url, timeout: seconds, 'auto-cookie': false, 'auto-redirect': false }, (error, response) => {
                 if (error || !response) { finish(/timeout|timed out|超时/i.test(String(error)) ? '超时' : '测速失败'); return; }
                 finish(`${Math.max(0, Date.now() - started)}ms`);
             });
@@ -36,5 +36,6 @@ function kkRegion(content) {
 }
 async function kkFinish(result) {
     const measures = await kkLatency;
-    $done({ ...result, content: `${measures[0]} ${kkRegion(result.content)}` });
+    const measure = /ms$/.test(measures[0]) ? measures[0] : (typeof kkGeminiPageLatency !== 'undefined' && kkGeminiPageLatency) || measures[0];
+    $done({ ...result, content: `${measure} ${kkRegion(result.content)}` });
 }

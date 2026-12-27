@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/kongjue/stash-connectivity-panel/main/Connecti
 
 ## 指标说明
 
-每项进行一次无 Cookie、不跟随重定向的 HTTPS HEAD 请求，4 秒超时（4.5 秒兜底），从脚本请求启动至响应回调计时，包括 DNS、代理、TLS、HTTP 等开销。HTTP 4xx/5xx 也可能有响应耗时，不代表平台服务或账号一定可用。该数字不等同 ping、WebSocket RTT 或模型首字耗时。显示的是上游服务区域识别结果，不推断未知地区。
+每项进行一次无 Cookie、不跟随重定向的 HTTPS HEAD 请求，通常 4 秒超时（4.5 秒兜底）。Gemini 单独延长 HEAD 至 8 秒，原有地区识别 GET 至 10 秒；若 HEAD 超时但 GET 收到响应，显示 `~数字ms` 表示完整 GET 响应耗时（含传输正文，和 HEAD 不可直接比较），不增加第三次请求。从脚本请求启动至响应回调计时，包括 DNS、代理、TLS、HTTP 等开销。HTTP 4xx/5xx 也可能有响应耗时，不代表平台服务或账号一定可用。该数字不等同 ping、WebSocket RTT 或模型首字耗时。显示的是上游服务区域识别结果，不推断未知地区。
 
 ## 开发与许可证
 

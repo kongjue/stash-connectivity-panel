@@ -6,8 +6,8 @@ function run(source,mode='normal') {
     const calls=[], heads=[];
     return new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>reject(new Error('script did not finish')),2000);
-        function req(method,options,cb) { calls.push([method,typeof options==='string'?options:options.url]); queueMicrotask(()=>cb(null,{status:403,headers:{}},'US')); }
-        const $httpClient={get:(o,c)=>req('GET',o,c),post:(o,c)=>req('POST',o,c),head(o,c){heads.push(o);queueMicrotask(()=>mode==='timeout'?c('timed out',null):c(null,{status:mode==='http-error'?404:200}));}};
+        function req(method,options,cb) { calls.push([method,typeof options==='string'?options:options.url]); queueMicrotask(()=>mode==='both-timeout'?cb('timed out',null):cb(null,{status:403,headers:{}},'US')); }
+        const $httpClient={get:(o,c)=>req('GET',o,c),post:(o,c)=>req('POST',o,c),head(o,c){heads.push(o);queueMicrotask(()=>(mode==='timeout'||mode==='both-timeout')?c('timed out',null):c(null,{status:mode==='http-error'?404:200}));}};
         const $done=result=>{clearTimeout(timer);resolve({result,calls,heads});};
         try{vm.runInNewContext(source,{$httpClient,$done,setTimeout,clearTimeout,console:{log(){}},Date});}catch(e){clearTimeout(timer);reject(e);}
     });
@@ -21,7 +21,7 @@ for(const s of services){
         assert.ok(Array.from(actual.result.content).length<=16);
         assert.equal(actual.heads.length,1);
         assert.equal(actual.heads[0].url,targets[s.id][0][0]);
-        assert.equal(actual.heads[0]['auto-cookie'],false);assert.equal(actual.heads[0]['auto-redirect'],false);assert.equal(actual.heads[0].timeout,4);
+        assert.equal(actual.heads[0]['auto-cookie'],false);assert.equal(actual.heads[0]['auto-redirect'],false);assert.equal(actual.heads[0].timeout,s.id==='gemini'?8:4);
     });
 }
 test('country from flag, unknown not invented, bilingual region compact',()=>{
@@ -40,3 +40,6 @@ test('timeout still shows region',async()=>{let r=await run(scriptFor('apple'),'
 test('reproducible standalone override without proxy, rewrite or MITM',()=>{let p=buildPanel();assert.equal(p,fs.readFileSync(path.join(root,'Connectivity-Latency.stoverride'),'utf8'));assert.doesNotMatch(p,/^(http|rules|proxy-groups|mitm):/m);for(const s of services)assert.ok(p.includes(`kk-latency-${s.id}:\n    payload: |`));});
 
 test('override uses 空空 category',()=>{assert.match(buildPanel(),/^category: 空空$/m);});
+
+test('Gemini HEAD timeout falls back to measured GET response',async()=>{let r=await run(scriptFor('gemini'),'timeout');assert.match(r.result.content,/^~\d+ms 未知$/u);assert.equal(r.calls.length,1);});
+test('Gemini both requests timeout is not falsely reported reachable',async()=>{let r=await run(scriptFor('gemini'),'both-timeout');assert.equal(r.result.content,'超时 未知');});
