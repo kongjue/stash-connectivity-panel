@@ -3,9 +3,9 @@
 # Source and license: https://github.com/kongjue/stash-connectivity-panel/tree/main/unlock-checker
 name: 🌐 地区与延迟检测
 desc: 流媒体 / AI 服务地区与 HTTPS 响应耗时
-version: '1.1.0'
+version: '1.1.1'
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
-category: BLNF
+category: 空空
 
 tiles:
   - name: kk-latency-apple

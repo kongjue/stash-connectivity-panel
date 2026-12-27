@@ -38,3 +38,5 @@ test('country from flag, unknown not invented, bilingual region compact',()=>{
 test('latency shown before region even HTTP 404, no claim of availability',async()=>{let r=await run(scriptFor('apple'),'http-error');assert.match(r.result.content,/^\d+ms 🇺🇸US$/u);});
 test('timeout still shows region',async()=>{let r=await run(scriptFor('apple'),'timeout');assert.equal(r.result.content,'超时 🇺🇸US');});
 test('reproducible standalone override without proxy, rewrite or MITM',()=>{let p=buildPanel();assert.equal(p,fs.readFileSync(path.join(root,'Connectivity-Latency.stoverride'),'utf8'));assert.doesNotMatch(p,/^(http|rules|proxy-groups|mitm):/m);for(const s of services)assert.ok(p.includes(`kk-latency-${s.id}:\n    payload: |`));});
+
+test('override uses 空空 category',()=>{assert.match(buildPanel(),/^category: 空空$/m);});
