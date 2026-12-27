@@ -1,0 +1,15 @@
+name: Check panel
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-connectivity-panel.cjs
+      - run: node --test tests/connectivity-panel.test.cjs
+      - run: git diff --exit-code -- Connectivity-Latency.stoverride
